@@ -21,6 +21,7 @@ const PRESETS = [
 // providers' pricing pages.
 //   Gemini 3.5 Flash-Lite: $0.10/1M in, $0.40/1M out
 //   Claude Sonnet 4.6:     $3/1M in, $15/1M out
+//   Claude Haiku 4.5:      $1/1M in, $5/1M out
 //   ElevenLabs voice_tts:  $0.0243 per request
 //   Shotstack video_render: 0.7 credits × $0.195 = $0.1365 per render
 const RATES = {
@@ -32,6 +33,11 @@ const RATES = {
   script_preview:          { kind: 'tokens', in: 3,    out: 15   },
   dealer_config_generation:{ kind: 'tokens', in: 3,    out: 15   },
   inventory_highlights:    { kind: 'tokens', in: 3,    out: 15   },
+  // Step 4 — sales practice + appointment prep
+  practice_customer:       { kind: 'tokens', in: 1,    out: 5    },  // Haiku 4.5
+  practice_score:          { kind: 'tokens', in: 3,    out: 15   },  // Sonnet 4.6
+  appointment_prep:        { kind: 'tokens', in: 3,    out: 15   },  // Sonnet 4.6
+  practice_tts:            { kind: 'perRow', usd: 0.0243 },          // ElevenLabs (same as voice_tts)
   voice_tts:               { kind: 'perRow', usd: 0.0243 },
   video_render:            { kind: 'perRow', usd: 0.1365 },
 }
@@ -39,8 +45,9 @@ const RATES = {
 const RATES_TOOLTIP =
   'Estimated rates:\n' +
   '• photo_classification — Gemini 3.5 Flash-Lite: $0.10/1M in, $0.40/1M out\n' +
-  '• script/caption/tagline/dealer_config_generation/inventory_highlights — Claude Sonnet 4.6: $3/1M in, $15/1M out\n' +
-  '• voice_tts — ElevenLabs: $0.0243 / request\n' +
+  '• script/caption/tagline/dealer_config_generation/inventory_highlights/practice_score/appointment_prep — Claude Sonnet 4.6: $3/1M in, $15/1M out\n' +
+  '• practice_customer — Claude Haiku 4.5: $1/1M in, $5/1M out\n' +
+  '• voice_tts / practice_tts — ElevenLabs: $0.0243 / request\n' +
   '• video_render — Shotstack: $0.1365 / render (0.7 cr × $0.195)\n' +
   'Token-based types use real logged tokens; per-request types use row count.'
 
