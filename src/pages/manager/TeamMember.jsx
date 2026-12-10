@@ -8,5 +8,5 @@ import SalespersonDetail from '../../components/SalespersonDetail'
 export default function TeamMember() {
   const { userId } = useParams()
   const fetcher = useCallback((params) => managerApi.teamMember(userId, params), [userId])
-  return <SalespersonDetail fetcher={fetcher} backTo="/manager" backLabel="Back to team" />
+  return <SalespersonDetail fetcher={fetcher} backTo="/manager" backLabel="Back to team" mode="manager" userId={userId} />
 }

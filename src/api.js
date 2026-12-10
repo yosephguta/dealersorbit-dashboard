@@ -124,6 +124,16 @@ export const adminApi = {
     const s = qs.toString()
     return api.get(`/admin/analytics/costs${s ? `?${s}` : ''}`)
   },
+
+  // ── Step A: dealership-insights mirror of the manager routes (dealership_id /
+  // user_id come from the path; admin is not dealership-scoped) ──
+  dealershipTeam: (id, params = {}) => api.get(`/admin/dealerships/${id}/team${qs(params)}`),
+  dealershipPractice: (id, params = {}) => api.get(`/admin/dealerships/${id}/practice${qs(params)}`),
+  dealershipShares: (id, params = {}) => api.get(`/admin/dealerships/${id}/shares${qs(params)}`),
+  dealershipTopCars: (id, params = {}) => api.get(`/admin/dealerships/${id}/cars/top${qs(params)}`),
+  repPractice: (userId) => api.get(`/admin/users/${userId}/practice`),
+  repTools: (userId, params = {}) => api.get(`/admin/users/${userId}/tools${qs(params)}`),
+  playShare: (shareId) => api.get(`/admin/shares/${shareId}/video`),
 }
 
 // ── Manager ── (all scoped server-side to the manager's own dealership; no
@@ -138,8 +148,18 @@ function qs(params = {}) {
 export const managerApi = {
   // Opens the Stripe Customer Portal (change plan / cancel). Returns { url }.
   billingPortal: () => api.post('/billing/portal'),
-  team: () => api.get('/manager/team'),
+  team: (params = {}) => api.get(`/manager/team${qs(params)}`),
   teamMember: (userId, params = {}) => api.get(`/manager/team/${userId}${qs(params)}`),
   leaderboard: (since) => api.get(`/manager/leaderboard${since ? `?since=${since}` : ''}`),
   vehicles: () => api.get('/manager/vehicles'),
+
+  // ── Step A: manager-visibility reads (all dealership-scoped server-side) ──
+  practice: (params = {}) => api.get(`/manager/practice${qs(params)}`),
+  repPractice: (userId) => api.get(`/manager/team/${userId}/practice`),
+  shares: (params = {}) => api.get(`/manager/shares${qs(params)}`),
+  playShare: (shareId) => api.get(`/manager/shares/${shareId}/video`),
+  repTools: (userId, params = {}) => api.get(`/manager/team/${userId}/tools${qs(params)}`),
+  topCars: (params = {}) => api.get(`/manager/cars/top${qs(params)}`),
+  // Start the Practice add-on checkout, returning to the dashboard afterward.
+  practiceCheckout: () => api.post('/billing/checkout/practice', { return_to: 'dashboard' }),
 }

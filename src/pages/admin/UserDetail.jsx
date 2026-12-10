@@ -9,5 +9,5 @@ import SalespersonDetail from '../../components/SalespersonDetail'
 export default function UserDetail() {
   const { userId } = useParams()
   const fetcher = useCallback((params) => adminApi.userActivity(userId, params), [userId])
-  return <SalespersonDetail fetcher={fetcher} backTo="/admin/users" backLabel="Back to users" />
+  return <SalespersonDetail fetcher={fetcher} backTo="/admin/users" backLabel="Back to users" mode="admin" userId={userId} />
 }

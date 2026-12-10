@@ -11,8 +11,11 @@ import BulkAssign from './pages/admin/BulkAssign'
 import ReviewQueue from './pages/admin/ReviewQueue'
 import ConfigGenerator from './pages/admin/ConfigGenerator'
 import Analytics from './pages/admin/Analytics'
+import DealershipInsights from './pages/admin/DealershipInsights'
 import TeamRoster from './pages/manager/TeamRoster'
 import TeamMember from './pages/manager/TeamMember'
+import Practice from './pages/manager/Practice'
+import VideosSent from './pages/manager/VideosSent'
 import Leaderboard from './pages/manager/Leaderboard'
 import Vehicles from './pages/manager/Vehicles'
 
@@ -82,6 +85,10 @@ export default function App() {
         path="/admin/analytics"
         element={<RequireRole role="admin"><Layout title="Analytics"><Analytics /></Layout></RequireRole>}
       />
+      <Route
+        path="/admin/insights"
+        element={<RequireRole role="admin"><Layout title="Dealership Insights"><DealershipInsights /></Layout></RequireRole>}
+      />
       <Route path="/admin" element={<Navigate to="/admin/analytics" replace />} />
       <Route path="/admin/*" element={<Navigate to="/admin/analytics" replace />} />
 
@@ -93,6 +100,14 @@ export default function App() {
       <Route
         path="/manager/team/:userId"
         element={<RequireRole role="manager"><Layout title="Salesperson"><TeamMember /></Layout></RequireRole>}
+      />
+      <Route
+        path="/manager/practice"
+        element={<RequireRole role="manager"><Layout title="Practice"><Practice /></Layout></RequireRole>}
+      />
+      <Route
+        path="/manager/videos"
+        element={<RequireRole role="manager"><Layout title="Videos Sent"><VideosSent /></Layout></RequireRole>}
       />
       <Route
         path="/manager/leaderboard"

@@ -7,6 +7,7 @@ import { errText } from './ui'
 const ADMIN_NAV = [
   { to: '/admin/analytics', label: 'Analytics' },
   { to: '/admin/dealerships', label: 'Dealerships' },
+  { to: '/admin/insights', label: 'Insights' },
   { to: '/admin/users', label: 'Users' },
   { to: '/admin/bulk-assign', label: 'Bulk Assign' },
   { to: '/admin/review-queue', label: 'Review Queue' },
@@ -14,6 +15,8 @@ const ADMIN_NAV = [
 
 const MANAGER_NAV = [
   { to: '/manager', label: 'Team' },
+  { to: '/manager/practice', label: 'Practice' },
+  { to: '/manager/videos', label: 'Videos Sent' },
   { to: '/manager/leaderboard', label: 'Leaderboard' },
   { to: '/manager/vehicles', label: 'Vehicles' },
 ]
