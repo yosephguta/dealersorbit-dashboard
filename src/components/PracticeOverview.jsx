@@ -162,7 +162,7 @@ export default function PracticeOverview({
                 <td style={{ textAlign: 'right' }}>
                   {hasAddon
                     ? `${r.used_this_month} / ${r.limit}`
-                    : `${r.free_used ?? 0} / ${r.free_limit ?? 3}`}
+                    : `${Math.min(r.free_used ?? 0, r.free_limit ?? 3)} / ${r.free_limit ?? 3}`}
                 </td>
                 <td style={{ textAlign: 'right' }}><Level value={r.overall_level} small /></td>
                 <td><Progress value={r.overall_progress} /></td>

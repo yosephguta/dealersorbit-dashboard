@@ -88,7 +88,7 @@ export function Sparkline({ points, width = 220, height = 48, color = 'var(--blu
       {pts.map((p, i) => (
         <circle key={i} cx={x(i)} cy={y(p.value)} r={i === n - 1 ? 3.5 : 2} fill={color} />
       ))}
-      <text x={x(n - 1)} y={y(last.value) - 6} fontSize="10" fill={color} textAnchor="end" fontWeight="700">
+      <text x={x(n - 1)} y={Math.max(pad + 10, y(last.value) - 6)} fontSize="10" fill={color} textAnchor="end" fontWeight="700">
         {last.value.toFixed(1)}
       </text>
     </svg>
