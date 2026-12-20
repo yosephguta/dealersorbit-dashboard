@@ -91,6 +91,7 @@ export const adminApi = {
   createUser: (b) => api.post('/admin/users', b),
   grantPlan: (id, b) => api.patch(`/admin/users/${id}/plan`, b),
   userActivity: (id, params = {}) => api.get(`/admin/users/${id}/activity${qs(params)}`),
+  testPush: (id) => api.post(`/admin/users/${id}/test-push`),
 
   listPlatforms: (status) =>
     api.get(`/admin/dealer-platforms${status ? `?status=${status}` : ''}`),

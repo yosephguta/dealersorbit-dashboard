@@ -64,6 +64,7 @@ export default function SalespersonDetail({ fetcher, backTo, backLabel, mode, us
               <span className="badge">{data.role}</span>
               <span style={{ marginLeft: 8 }}>Last active {data.last_active ? fmtDate(data.last_active) : '—'}</span>
             </div>
+            {mode === 'admin' && <AdminDevicePanel data={data} userId={userId} />}
           </div>
 
           <div className="tabs">
@@ -97,6 +98,62 @@ const TAB_LABELS = {
   practice: 'Practice',
   videos: 'Videos sent',
   tools: 'Tools',
+}
+
+// ── Admin-only: client versions + "Send test push" ───────────────────────────
+// Shows the user's last-seen extension/app versions and a button to send a test
+// push to all their registered devices (POST /admin/users/:id/test-push).
+function AdminDevicePanel({ data, userId }) {
+  const [busy, setBusy] = useState(false)
+  const [result, setResult] = useState(null)
+  const [err, setErr] = useState(null)
+
+  const appVer = data.last_app_version
+    ? `${data.last_app_version}${data.last_app_platform ? ` (${data.last_app_platform})` : ''}`
+    : '—'
+
+  const sendTest = async () => {
+    setBusy(true); setErr(null); setResult(null)
+    try {
+      setResult(await adminApi.testPush(userId))
+    } catch (e) {
+      setErr(errText(e))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div style={{ marginTop: 10, borderTop: '1px dashed var(--border)', paddingTop: 10 }}>
+      <div className="muted" style={{ fontSize: 12 }}>
+        Extension: <strong>{data.last_extension_version || '—'}</strong>
+        <span style={{ marginLeft: 12 }}>App: <strong>{appVer}</strong></span>
+      </div>
+      <div className="row" style={{ gap: 8, marginTop: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+        <button className="btn btn-sm btn-navy" onClick={sendTest} disabled={busy}>
+          {busy ? 'Sending…' : 'Send test push'}
+        </button>
+        {result && (
+          <span className="muted" style={{ fontSize: 12 }}>
+            {result.message}{result.device_count ? ` · ${result.device_count} device(s)` : ''}
+          </span>
+        )}
+      </div>
+      {err && <Notice kind="error">{err}</Notice>}
+      {result?.results?.length > 0 && (
+        <div className="scroll-list" style={{ marginTop: 8 }}>
+          {result.results.map((r, i) => (
+            <div key={i} className="row-between" style={{ fontSize: 12, padding: '2px 0' }}>
+              <span className="mono muted">…{String(r.expo_push_token || '').slice(-10)} · {r.platform}</span>
+              <span className={`badge ${r.status === 'ok' ? 'badge-green' : ''}`}>
+                {r.status}{r.error ? ` · ${r.error}` : ''}
+              </span>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  )
 }
 
 // ── Activity tab (the original SalespersonDetail content, unchanged) ──────────
