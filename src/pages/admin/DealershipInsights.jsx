@@ -1,13 +1,15 @@
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useMemo } from 'react'
 import { adminApi } from '../../api'
 import { useDealerships } from '../../components/shared'
-import { Notice, Spinner, errText } from '../../components/ui'
+import { Notice, errText } from '../../components/ui'
 import PracticeOverview from '../../components/PracticeOverview'
 import VideosSentView from '../../components/VideosSentView'
+import InventoryManager from '../../components/InventoryManager'
 
 // Admin dealership-insights console: pick a dealership, then see the SAME Practice /
-// Videos Sent / most-viewed-cars views a manager sees — backed by the admin mirror
-// routes (dealership_id in the path). View-only: no add-on checkout / billing.
+// Videos Sent views a manager sees, plus Inventory management (imports, CSV, price
+// types, window sticker) — all backed by the admin mirror routes (dealership_id in
+// the path). The window-sticker template is admin-only (shown here, not to managers).
 export default function DealershipInsights() {
   const { dealerships, err } = useDealerships()
   const [dealershipId, setDealershipId] = useState('')
@@ -16,6 +18,26 @@ export default function DealershipInsights() {
   const practiceFetcher = useCallback((p) => adminApi.dealershipPractice(dealershipId, p), [dealershipId])
   const topCarsFetcher = useCallback((p) => adminApi.dealershipTopCars(dealershipId, p), [dealershipId])
   const sharesFetcher = useCallback((p) => adminApi.dealershipShares(dealershipId, p), [dealershipId])
+
+  const invFetcher = useMemo(() => dealershipId ? ({
+    summary: () => adminApi.invSummary(dealershipId),
+    imports: () => adminApi.invImports(dealershipId),
+    confirmSold: (id, mark) => adminApi.invConfirmSold(dealershipId, id, mark),
+    priceLabels: () => adminApi.invPriceLabels(dealershipId),
+    savePriceLabels: (labels) => adminApi.invSavePriceLabels(dealershipId, labels),
+    csvPreview: (file) => adminApi.invCsvPreview(dealershipId, file),
+    csvSaveMapping: (m) => adminApi.invCsvSaveMapping(dealershipId, m),
+    csvImport: (file, m) => adminApi.invCsvImport(dealershipId, file, m),
+    saveSticker: (t, c) => adminApi.invSaveSticker(dealershipId, t, c),
+  }) : null, [dealershipId])
+
+  const selected = dealerships.find((d) => String(d.id) === String(dealershipId)) || null
+
+  const TABS = [
+    ['practice', 'Practice'],
+    ['videos', 'Videos Sent'],
+    ['inventory', 'Inventory'],
+  ]
 
   return (
     <div className="stack">
@@ -38,16 +60,14 @@ export default function DealershipInsights() {
       {err && <Notice kind="error">{errText(err)}</Notice>}
 
       {!dealershipId && (
-        <div className="card card-pad"><div className="empty">Pick a dealership to see its practice and video activity.</div></div>
+        <div className="card card-pad"><div className="empty">Pick a dealership to see its activity and manage inventory.</div></div>
       )}
 
       {dealershipId && (
         <>
           <div className="tabs">
-            {['practice', 'videos'].map((t) => (
-              <button key={t} className={`tab${tab === t ? ' active' : ''}`} onClick={() => setTab(t)}>
-                {t === 'practice' ? 'Practice' : 'Videos Sent'}
-              </button>
+            {TABS.map(([t, label]) => (
+              <button key={t} className={`tab${tab === t ? ' active' : ''}`} onClick={() => setTab(t)}>{label}</button>
             ))}
           </div>
 
@@ -65,6 +85,14 @@ export default function DealershipInsights() {
               key={`v-${dealershipId}`}
               fetcher={sharesFetcher}
               playFetcher={(id) => adminApi.playShare(id)}
+            />
+          )}
+          {tab === 'inventory' && (
+            <InventoryManager
+              key={`i-${dealershipId}`}
+              fetcher={invFetcher}
+              isAdmin
+              dealership={selected}
             />
           )}
         </>

@@ -21,7 +21,7 @@ export class ApiError extends Error {
   }
 }
 
-async function request(method, path, { body, form, auth = true } = {}) {
+async function request(method, path, { body, form, multipart, auth = true } = {}) {
   const headers = {}
   const opts = { method, headers }
 
@@ -30,7 +30,10 @@ async function request(method, path, { body, form, auth = true } = {}) {
     if (t) headers['Authorization'] = `Bearer ${t}`
   }
 
-  if (form) {
+  if (multipart) {
+    // FormData — let the browser set Content-Type (with the multipart boundary).
+    opts.body = multipart
+  } else if (form) {
     // x-www-form-urlencoded (login uses OAuth2PasswordRequestForm)
     headers['Content-Type'] = 'application/x-www-form-urlencoded'
     opts.body = new URLSearchParams(form).toString()
@@ -56,8 +59,18 @@ async function request(method, path, { body, form, auth = true } = {}) {
 export const api = {
   get: (p) => request('GET', p),
   post: (p, body) => request('POST', p, { body }),
+  put: (p, body) => request('PUT', p, { body }),
   patch: (p, body) => request('PATCH', p, { body }),
   del: (p) => request('DELETE', p),
+  // Multipart upload (CSV preview/import). `fields` is a plain object; File values
+  // and string values are appended to a FormData body.
+  upload: (p, fields = {}) => {
+    const fd = new FormData()
+    Object.entries(fields).forEach(([k, v]) => {
+      if (v !== null && v !== undefined) fd.append(k, v)
+    })
+    return request('POST', p, { multipart: fd })
+  },
 }
 
 // ── Auth ──
@@ -135,6 +148,22 @@ export const adminApi = {
   repPractice: (userId) => api.get(`/admin/users/${userId}/practice`),
   repTools: (userId, params = {}) => api.get(`/admin/users/${userId}/tools${qs(params)}`),
   playShare: (shareId) => api.get(`/admin/shares/${shareId}/video`),
+
+  // ── Phase 2: inventory management (dealership_id in the path; admin only) ──
+  getDealership: (id) => api.get(`/admin/dealerships/${id}`),
+  invSummary: (id) => api.get(`/admin/dealerships/${id}/inventory?limit=1`),
+  invImports: (id) => api.get(`/admin/dealerships/${id}/inventory/imports`),
+  invConfirmSold: (id, importId, markSold) =>
+    api.post(`/admin/dealerships/${id}/inventory/imports/${importId}/confirm-sold`, { mark_sold: markSold }),
+  invPriceLabels: (id) => api.get(`/admin/dealerships/${id}/price-labels`),
+  invSavePriceLabels: (id, labels) => api.put(`/admin/dealerships/${id}/price-labels`, { labels }),
+  invCsvPreview: (id, file) => api.upload(`/admin/dealerships/${id}/inventory/csv/preview`, { file }),
+  invCsvSaveMapping: (id, mapping) => api.put(`/admin/dealerships/${id}/inventory/csv/mapping`, { mapping }),
+  invCsvImport: (id, file, mapping) =>
+    api.upload(`/admin/dealerships/${id}/inventory/csv/import`,
+      mapping ? { file, mapping: JSON.stringify(mapping) } : { file }),
+  invSaveSticker: (id, template, condition) =>
+    api.put(`/admin/dealerships/${id}/window-sticker`, { template, condition }),
 }
 
 // ── Manager ── (all scoped server-side to the manager's own dealership; no
@@ -163,4 +192,17 @@ export const managerApi = {
   topCars: (params = {}) => api.get(`/manager/cars/top${qs(params)}`),
   // Start the Practice add-on checkout, returning to the dashboard afterward.
   practiceCheckout: () => api.post('/billing/checkout/practice', { return_to: 'dashboard' }),
+
+  // ── Phase 2: inventory management (dealership-scoped server-side) ──
+  invSummary: () => api.get('/dealership/inventory?limit=1'),
+  invImports: () => api.get('/dealership/inventory/imports'),
+  invConfirmSold: (importId, markSold) =>
+    api.post(`/dealership/inventory/imports/${importId}/confirm-sold`, { mark_sold: markSold }),
+  invPriceLabels: () => api.get('/dealership/inventory/price-labels'),
+  invSavePriceLabels: (labels) => api.put('/dealership/inventory/price-labels', { labels }),
+  invCsvPreview: (file) => api.upload('/dealership/inventory/csv/preview', { file }),
+  invCsvSaveMapping: (mapping) => api.put('/dealership/inventory/csv/mapping', { mapping }),
+  invCsvImport: (file, mapping) =>
+    api.upload('/dealership/inventory/csv/import',
+      mapping ? { file, mapping: JSON.stringify(mapping) } : { file }),
 }

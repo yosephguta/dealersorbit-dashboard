@@ -16,6 +16,7 @@ import TeamRoster from './pages/manager/TeamRoster'
 import TeamMember from './pages/manager/TeamMember'
 import Practice from './pages/manager/Practice'
 import VideosSent from './pages/manager/VideosSent'
+import Inventory from './pages/manager/Inventory'
 import Leaderboard from './pages/manager/Leaderboard'
 import Vehicles from './pages/manager/Vehicles'
 
@@ -108,6 +109,10 @@ export default function App() {
       <Route
         path="/manager/videos"
         element={<RequireRole role="manager"><Layout title="Videos Sent"><VideosSent /></Layout></RequireRole>}
+      />
+      <Route
+        path="/manager/inventory"
+        element={<RequireRole role="manager"><Layout title="Inventory"><Inventory /></Layout></RequireRole>}
       />
       <Route
         path="/manager/leaderboard"

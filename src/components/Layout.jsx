@@ -17,6 +17,7 @@ const MANAGER_NAV = [
   { to: '/manager', label: 'Team' },
   { to: '/manager/practice', label: 'Practice' },
   { to: '/manager/videos', label: 'Videos Sent' },
+  { to: '/manager/inventory', label: 'Inventory' },
   { to: '/manager/leaderboard', label: 'Leaderboard' },
   { to: '/manager/vehicles', label: 'Vehicles' },
 ]
